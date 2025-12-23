@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HAYA OPTICAL | Premium Eyewear & Lens Clinic</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+
+    <!-- Tailwind Config for Luxury Theme -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Manrope', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        luxury: {
+                            50: '#F9F7F2', // Soft Beige Background
+                            100: '#F0EBE0',
+                            200: '#E2D9C8',
+                            300: '#C5B59C',
+                            500: '#A67C52', // Bronze Accent
+                            800: '#3E2B26', // Deep Brown
+                            900: '#2C1810', // Almost Black Brown (Typography)
+                        },
+                        sale: '#D32F2F', // Sale Red
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Smooth Scrolling & Scrollbar */
+        html { scroll-behavior: smooth; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #F9F7F2; }
+        ::-webkit-scrollbar-thumb { background: #A67C52; border-radius: 4px; }
+
+        /* Custom Utilities */
+        .font-serif-italic { font-family: 'Playfair Display', serif; font-style: italic; }
+        .fade-in { animation: fadeIn 0.8s ease-out forwards; opacity: 0; transform: translateY(20px); }
+        .fade-in-delay { animation-delay: 0.3s; }
+        @keyframes fadeIn { to { opacity: 1; transform: translateY(0); } }
+
+        /* Product Card Hover */
+        .product-card:hover .product-actions { opacity: 1; transform: translateY(0); }
+        .product-card:hover img { transform: scale(1.05); }
+        
+        /* Loader */
+        .loader { border-top-color: #A67C52; animation: spinner 1.5s linear infinite; }
+        @keyframes spinner { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Floating Buttons */
+        .float-btn { box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+    </style>
+</head>
+<body class="bg-luxury-50 text-luxury-900 antialiased overflow-x-hidden">
+
+    <div id="app">
+        <!-- Toast Notification -->
+        <div id="toast-container" class="fixed top-24 right-5 z-[60] flex flex-col gap-2"></div>
+
+        <!-- ==============================================
+             PUBLIC WEBSITE
+        =============================================== -->
+        <div id="public-view" class="block">
+            
+            <!-- TOP BAR -->
+            <div class="bg-luxury-900 text-luxury-100 py-2 text-xs uppercase tracking-widest border-b border-white/10">
+                <div class="max-w-7xl mx-auto px-4 flex justify-between items-center">
+                    <div class="flex gap-6">
+                        <span><i class="fas fa-phone-alt mr-2 text-luxury-500"></i>9870489651</span>
+                        <span class="hidden sm:inline"><i class="far fa-clock mr-2 text-luxury-500"></i>10:00 AM – 9:00 PM</span>
+                    </div>
+                    <div class="flex gap-4">
+                        <a href="#book-eye-test" class="hover:text-luxury-500 transition">Book Eye Test</a>
+                        <span class="text-luxury-500">|</span>
+                        <a href="#" onclick="showAdminLogin(event)" class="hover:text-luxury-500 transition">Staff Login</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HEADER (Sticky) -->
+            <header id="main-header" class="sticky top-0 z-50 bg-luxury-50/95 backdrop-blur-md border-b border-luxury-200 transition-all duration-300">
+                <div class="max-w-7xl mx-auto px-4 py-4">
+                    <div class="flex flex-col md:flex-row justify-between items-center relative">
+                        
+                        <!-- Mobile Menu & Search -->
+                        <div class="flex md:hidden w-full justify-between items-center mb-4 md:mb-0">
+                            <button onclick="toggleMobileMenu()" class="text-2xl"><i class="fas fa-bars"></i></button>
+                            <a href="#" class="text-3xl font-serif font-bold tracking-tighter">HAYA<span class="text-luxury-500">.</span></a>
+                            <button onclick="toggleCart()" class="text-xl relative">
+                                <i class="fas fa-shopping-bag"></i>
+                                <span id="cart-badge-mobile" class="absolute -top-2 -right-2 bg-sale text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center hidden">0</span>
+                            </button>
+                        </div>
+
+                        <!-- Left Nav -->
+                        <nav class="hidden md:flex items-center gap-6 text-sm font-medium tracking-wide">
+                            <a href="#shop" class="hover:text-luxury-500 transition">Shop</a>
+                            <a href="#brands" class="hover:text-luxury-500 transition">Brands</a>
+                            <a href="#sale" class="text-sale hover:text-red-700 transition flex items-center gap-1"><i class="fas fa-circle text-[8px]"></i> Sale</a>
+                            <a href="#collector" class="hover:text-luxury-500 transition">Collector’s</a>
+                        </nav>
+
+                        <!-- Logo (Centered on Desktop) -->
+                        <div class="hidden md:block absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 text-center">
+                            <a href="#" class="text-4xl font-serif font-bold tracking-tighter text-luxury-900 block leading-none">
+                                HAYA<span class="text-luxury-500">.</span>
+                            </a>
+                            <span class="text-[10px] uppercase tracking-[0.3em] text-luxury-500">Optical & Clinic</span>
+                        </div>
+
+                        <!-- Right Nav -->
+                        <nav class="hidden md:flex items-center gap-6 text-sm font-medium">
+                            <a href="#contact" class="hover:text-luxury-500 transition">Our Store</a>
+                            <div class="flex items-center gap-4 text-lg border-l border-luxury-300 pl-6 ml-2">
+                                <button class="hover:text-luxury-500 transition"><i class="fas fa-search"></i></button>
+                                <button onclick="toggleCart()" class="hover:text-luxury-500 transition relative">
+                                    <i class="fas fa-shopping-bag"></i>
+                                    <span id="cart-badge" class="absolute -top-2 -right-2 bg-sale text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center hidden">0</span>
+                                </button>
+                            </div>
+                        </nav>
+                    </div>
+                </div>
+
+                <!-- Mobile Menu Overlay -->
+                <div id="mobile-menu" class="fixed inset-0 bg-luxury-50 z-50 hidden flex-col p-6 overflow-y-auto">
+                    <div class="flex justify-between items-center mb-8">
+                        <span class="font-serif text-2xl font-bold">Menu</span>
+                        <button onclick="toggleMobileMenu()" class="text-2xl"><i class="fas fa-times"></i></button>
+                    </div>
+                    <div class="flex flex-col gap-6 text-lg">
+                        <a href="#shop" onclick="toggleMobileMenu()">Shop All</a>
+                        <a href="#brands" onclick="toggleMobileMenu()">Brands</a>
+                        <a href="#sale" class="text-sale" onclick="toggleMobileMenu()">Sale (Ends Soon)</a>
+                        <a href="#collector" onclick="toggleMobileMenu()">Collector's Edition</a>
+                        <a href="#contact" onclick="toggleMobileMenu()">Our Store</a>
+                        <a href="#" onclick="toggleMobileMenu(); showAdminLogin(event)" class="mt-4 text-sm text-gray-500">Admin Login</a>
+                    </div>
+                </div>
+            </header>
+
+            <!-- HERO SLIDER -->
+            <section class="relative h-[85vh] w-full overflow-hidden bg-gray-100">
+                <div id="hero-slider" class="h-full w-full relative">
+                    <!-- Slides injected via JS -->
+                </div>
+                <!-- Controls -->
+                <div class="absolute bottom-10 left-10 z-20 flex gap-4">
+                    <button onclick="prevSlide()" class="w-12 h-12 border border-white/30 text-white rounded-full hover:bg-white hover:text-luxury-900 transition flex items-center justify-center"><i class="fas fa-arrow-left"></i></button>
+                    <button onclick="nextSlide()" class="w-12 h-12 border border-white/30 text-white rounded-full hover:bg-white hover:text-luxury-900 transition flex items-center justify-center"><i class="fas fa-arrow-right"></i></button>
+                </div>
+            </section>
+
+            <!-- CATEGORIES (Men/Women) -->
+            <section class="py-20 bg-white">
+                <div class="max-w-7xl mx-auto px-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                        <div class="relative group cursor-pointer overflow-hidden rounded-full aspect-square md:aspect-auto md:h-[400px] md:rounded-2xl">
+                            <img src="https://images.unsplash.com/photo-1511499767150-a48a237f0083?q=80&w=800" class="w-full h-full object-cover transition duration-700 group-hover:scale-110">
+                            <div class="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition"></div>
+                            <div class="absolute bottom-8 left-8 text-white">
+                                <h3 class="text-3xl font-serif mb-2">Men's Eyewear</h3>
+                                <span class="underline underline-offset-4 opacity-0 group-hover:opacity-100 transition duration-500 translate-y-4 group-hover:translate-y-0 inline-block">Shop Collection</span>
+                            </div>
+                        </div>
+                        <div class="relative group cursor-pointer overflow-hidden rounded-full aspect-square md:aspect-auto md:h-[400px] md:rounded-2xl">
+                            <img src="https://images.unsplash.com/photo-1625591340248-6d28943063fa?q=80&w=800" class="w-full h-full object-cover transition duration-700 group-hover:scale-110">
+                            <div class="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition"></div>
+                            <div class="absolute bottom-8 left-8 text-white">
+                                <h3 class="text-3xl font-serif mb-2">Women's Eyewear</h3>
+                                <span class="underline underline-offset-4 opacity-0 group-hover:opacity-100 transition duration-500 translate-y-4 group-hover:translate-y-0 inline-block">Shop Collection</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- FEATURED PRODUCTS -->
+            <section id="shop" class="py-24 bg-luxury-50">
+                <div class="max-w-7xl mx-auto px-4">
+                    <div class="flex justify-between items-end mb-12">
+                        <div>
+                            <span class="text-luxury-500 uppercase tracking-widest text-xs font-bold">This Season</span>
+                            <h2 class="text-4xl font-serif text-luxury-900 mt-2">Featured Products</h2>
+                        </div>
+                        <a href="#" class="border-b border-luxury-900 pb-1 hover:text-luxury-500 hover:border-luxury-500 transition">View All</a>
+                    </div>
+
+                    <!-- Filter Tabs -->
+                    <div class="flex gap-6 mb-10 overflow-x-auto pb-2 text-sm uppercase tracking-wide">
+                        <button onclick="filterProducts('all')" class="text-luxury-900 font-bold border-b-2 border-luxury-900 pb-1">All</button>
+                        <button onclick="filterProducts('sunglasses')" class="text-gray-500 hover:text-luxury-900 transition">Sunglasses</button>
+                        <button onclick="filterProducts('optical')" class="text-gray-500 hover:text-luxury-900 transition">Optical Frames</button>
+                        <button onclick="filterProducts('sale')" class="text-sale font-bold hover:text-red-700 transition">On Sale</button>
+                    </div>
+
+                    <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                        <!-- Products injected via JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- COLLECTOR'S EDITION -->
+            <section id="collector" class="py-24 bg-luxury-900 text-luxury-50">
+                <div class="max-w-7xl mx-auto px-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+                        <div class="order-2 md:order-1">
+                            <span class="text-luxury-500 uppercase tracking-widest text-xs font-bold">Limited Availability</span>
+                            <h2 class="text-5xl font-serif mt-4 mb-6 leading-tight">Collector's <br> <span class="text-luxury-500 font-serif-italic">Edition</span></h2>
+                            <p class="text-luxury-200 mb-8 leading-relaxed max-w-md">
+                                Handpicked frames from the world's most exclusive houses. Designed for those who see vision as an art form.
+                            </p>
+                            <a href="#" class="inline-block px-8 py-4 bg-luxury-50 text-luxury-900 font-bold uppercase tracking-widest text-xs hover:bg-luxury-500 hover:text-white transition">Explore Collection</a>
+                        </div>
+                        <div class="order-1 md:order-2 relative">
+                            <div class="aspect-[4/5] bg-luxury-800 rounded-lg overflow-hidden">
+                                <img src="https://images.unsplash.com/photo-1577803645773-f96470509666?q=80&w=800" class="w-full h-full object-cover opacity-90">
+                            </div>
+                            <!-- Floating Card -->
+                            <div class="absolute -bottom-6 -left-6 bg-white p-6 shadow-2xl max-w-xs hidden md:block">
+                                <p class="text-luxury-900 font-serif font-bold text-xl">Tom Ford <br>Private Collection</p>
+                                <p class="text-luxury-500 mt-2">$850.00</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- INSTAGRAM / GALLERY -->
+            <section class="py-24 bg-white">
+                <div class="max-w-7xl mx-auto px-4 text-center mb-12">
+                    <i class="fab fa-instagram text-2xl text-luxury-500 mb-4"></i>
+                    <h2 class="text-3xl font-serif">@HayaOptical</h2>
+                    <p class="text-gray-500 mt-2">Follow us for style inspiration</p>
+                </div>
+                <div id="gallery-grid" class="grid grid-cols-2 md:grid-cols-5 gap-1">
+                    <!-- Gallery injected via JS -->
+                </div>
+            </section>
+
+            <!-- BOOK EYE TEST FORM (Bottom) -->
+            <section id="book-eye-test" class="py-20 bg-luxury-100">
+                <div class="max-w-3xl mx-auto px-4 text-center">
+                    <span class="text-luxury-500 uppercase tracking-widest text-xs font-bold">Expert Care</span>
+                    <h2 class="text-3xl font-serif mt-2 mb-8">Book a Comprehensive Eye Test</h2>
+                    <form onsubmit="handleEnquiry(event)" class="bg-white p-8 md:p-12 rounded-lg shadow-xl text-left">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <div>
+                                <label class="block text-xs uppercase font-bold text-gray-500 mb-2">Name</label>
+                                <input type="text" name="name" required class="w-full border-b border-gray-300 py-2 focus:border-luxury-500 outline-none transition">
+                            </div>
+                            <div>
+                                <label class="block text-xs uppercase font-bold text-gray-500 mb-2">Phone</label>
+                                <input type="tel" name="phone" required class="w-full border-b border-gray-300 py-2 focus:border-luxury-500 outline-none transition">
+                            </div>
+                        </div>
+                        <div class="mb-8">
+                            <label class="block text-xs uppercase font-bold text-gray-500 mb-2">Preferred Date & Time</label>
+                            <input type="text" name="message" placeholder="e.g. Tomorrow at 5 PM" class="w-full border-b border-gray-300 py-2 focus:border-luxury-500 outline-none transition">
+                        </div>
+                        <button type="submit" class="w-full py-4 bg-luxury-900 text-white font-bold uppercase tracking-widest hover:bg-luxury-500 transition">Confirm Booking</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- FOOTER -->
+            <footer id="contact" class="bg-luxury-900 text-luxury-300 py-16 text-sm">
+                <div class="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-4 gap-12">
+                    <div>
+                        <h3 class="text-2xl font-serif text-white mb-6">HAYA.</h3>
+                        <p class="mb-4">Premium eyewear for modern vision. We curate the finest frames from around the globe.</p>
+                        <div class="flex gap-4 text-lg">
+                            <a href="#" class="hover:text-white"><i class="fab fa-facebook-f"></i></a>
+                            <a href="#" class="hover:text-white"><i class="fab fa-instagram"></i></a>
+                            <a href="#" class="hover:text-white"><i class="fab fa-whatsapp"></i></a>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="text-white uppercase font-bold tracking-widest mb-6">Shop</h4>
+                        <ul class="space-y-3">
+                            <li><a href="#" class="hover:text-white">New Arrivals</a></li>
+                            <li><a href="#" class="hover:text-white">Men's Optical</a></li>
+                            <li><a href="#" class="hover:text-white">Women's Optical</a></li>
+                            <li><a href="#" class="hover:text-white">Sunglasses</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="text-white uppercase font-bold tracking-widest mb-6">Store</h4>
+                        <ul class="space-y-3">
+                            <li>123 Vision Street</li>
+                            <li>Medical District</li>
+                            <li>City Center, 45000</li>
+                            <li class="mt-4"><a href="tel:9870489651" class="text-white">9870489651</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="text-white uppercase font-bold tracking-widest mb-6">Newsletter</h4>
+                        <p class="mb-4 text-xs">Subscribe for early access to sales.</p>
+                        <div class="flex border-b border-white/20 pb-2">
+                            <input type="email" placeholder="Email Address" class="bg-transparent w-full outline-none text-white placeholder-luxury-500">
+                            <button class="text-white uppercase font-bold text-xs">Join</button>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+
+            <!-- FLOATING ACTIONS -->
+            <a href="https://wa.me/9870489651" class="fixed bottom-6 right-6 w-14 h-14 bg-[#25D366] text-white rounded-full flex items-center justify-center text-2xl shadow-xl hover:scale-110 transition z-40 float-btn">
+                <i class="fab fa-whatsapp"></i>
+            </a>
+            <a href="tel:9870489651" class="fixed bottom-24 right-6 w-14 h-14 bg-luxury-900 text-white rounded-full flex items-center justify-center text-xl shadow-xl hover:scale-110 transition z-40 float-btn">
+                <i class="fas fa-phone-alt"></i>
+            </a>
+        </div>
+
+
+        <!-- ==============================================
+             ADMIN PANEL
+        =============================================== -->
+        <div id="admin-panel" class="hidden min-h-screen bg-gray-100 flex">
+            <!-- Sidebar -->
+            <aside class="w-64 bg-luxury-900 text-white flex-shrink-0">
+                <div class="p-6 border-b border-luxury-800">
+                    <h2 class="text-xl font-serif font-bold">HAYA Admin</h2>
+                </div>
+                <nav class="p-4 space-y-2 text-sm">
+                    <button onclick="switchAdminTab('products')" class="w-full text-left p-3 rounded hover:bg-luxury-800 flex items-center gap-3 admin-nav active" data-tab="products">
+                        <i class="fas fa-glasses w-5"></i> Products
+                    </button>
+                    <button onclick="switchAdminTab('hero')" class="w-full text-left p-3 rounded hover:bg-luxury-800 flex items-center gap-3 admin-nav" data-tab="hero">
+                        <i class="fas fa-images w-5"></i> Hero Slider
+                    </button>
+                    <button onclick="switchAdminTab('enquiries')" class="w-full text-left p-3 rounded hover:bg-luxury-800 flex items-center gap-3 admin-nav" data-tab="enquiries">
+                        <i class="fas fa-envelope w-5"></i> Enquiries
+                    </button>
+                    <button onclick="logoutAdmin()" class="w-full text-left p-3 rounded hover:bg-red-900 mt-8 flex items-center gap-3 text-red-200">
+                        <i class="fas fa-sign-out-alt w-5"></i> Logout
+                    </button>
+                </nav>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="flex-1 p-8 overflow-y-auto h-screen">
+                
+                <!-- TAB: PRODUCTS -->
+                <div id="admin-products" class="admin-tab">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold text-gray-800">Product Management</h2>
+                        <button onclick="openProductModal()" class="px-4 py-2 bg-luxury-900 text-white rounded text-sm hover:bg-luxury-800">+ Add Product</button>
+                    </div>
+                    <div class="bg-white rounded shadow overflow-hidden">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-gray-50 border-b">
+                                <tr>
+                                    <th class="p-4">Image</th>
+                                    <th class="p-4">Name</th>
+                                    <th class="p-4">Category</th>
+                                    <th class="p-4">Price</th>
+                                    <th class="p-4">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-product-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB: HERO -->
+                <div id="admin-hero" class="hidden admin-tab">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold text-gray-800">Hero Slider Images</h2>
+                        <button onclick="openUploadModal('hero')" class="px-4 py-2 bg-luxury-900 text-white rounded text-sm">+ Add Slide</button>
+                    </div>
+                    <div id="admin-hero-grid" class="grid grid-cols-2 gap-4"></div>
+                </div>
+
+                <!-- TAB: ENQUIRIES -->
+                <div id="admin-enquiries" class="hidden admin-tab">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">Appointment Requests</h2>
+                    <div class="bg-white rounded shadow overflow-hidden">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-gray-50 border-b">
+                                <tr>
+                                    <th class="p-4">Date</th>
+                                    <th class="p-4">Name</th>
+                                    <th class="p-4">Phone</th>
+                                    <th class="p-4">Preferred Time</th>
+                                    <th class="p-4 text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-enquiry-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- CART DRAWER -->
+        <div id="cart-drawer" class="fixed inset-y-0 right-0 z-[70] w-full sm:w-96 bg-white shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+            <div class="p-6 border-b flex justify-between items-center bg-luxury-50">
+                <h2 class="text-xl font-serif font-bold">Shopping Cart</h2>
+                <button onclick="toggleCart()" class="text-2xl hover:text-red-500">&times;</button>
+            </div>
+            <div id="cart-items" class="flex-1 overflow-y-auto p-6 space-y-4">
+                <p class="text-center text-gray-500 mt-10">Your cart is empty.</p>
+            </div>
+            <div class="p-6 border-t bg-luxury-50">
+                <div class="flex justify-between text-lg font-bold mb-4">
+                    <span>Total</span>
+                    <span id="cart-total">$0.00</span>
+                </div>
+                <button class="w-full py-3 bg-luxury-900 text-white uppercase tracking-widest font-bold text-sm hover:bg-luxury-500 transition">Checkout</button>
+            </div>
+        </div>
+
+        <!-- MODALS (Login / Add Product / Upload) -->
+        <!-- Login Modal -->
+        <div id="login-modal" class="fixed inset-0 z-[80] hidden flex items-center justify-center bg-black/50 backdrop-blur-sm">
+            <div class="bg-white p-8 rounded shadow-2xl w-full max-w-sm">
+                <h3 class="text-2xl font-serif font-bold mb-6 text-center">Staff Login</h3>
+                <form onsubmit="handleLogin(event)">
+                    <input type="text" id="admin-user" placeholder="Username (admin)" class="w-full border p-3 rounded mb-4">
+                    <input type="password" id="admin-pass" placeholder="Password (admin123)" class="w-full border p-3 rounded mb-6">
+                    <button type="submit" class="w-full bg-luxury-900 text-white py-3 font-bold rounded">Login</button>
+                    <button type="button" onclick="closeModal('login-modal')" class="w-full mt-2 text-sm text-gray-500">Cancel</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Product Modal -->
+        <div id="product-modal" class="fixed inset-0 z-[80] hidden flex items-center justify-center bg-black/50 backdrop-blur-sm">
+            <div class="bg-white p-6 rounded shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+                <h3 class="text-xl font-bold mb-4">Add/Edit Product</h3>
+                <form onsubmit="handleProductSave(event)" class="space-y-4">
+                    <input type="hidden" id="prod-id">
+                    <div>
+                        <label class="block text-xs uppercase font-bold text-gray-500 mb-1">Product Name</label>
+                        <input type="text" id="prod-name" required class="w-full border p-2 rounded">
+                    </div>
+                    <div>
+                        <label class="block text-xs uppercase font-bold text-gray-500 mb-1">Image URL</label>
+                        <input type="url" id="prod-img" required class="w-full border p-2 rounded" placeholder="https://...">
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs uppercase font-bold text-gray-500 mb-1">Price ($)</label>
+                            <input type="number" id="prod-price" required class="w-full border p-2 rounded">
+                        </div>
+                        <div>
+                            <label class="block text-xs uppercase font-bold text-gray-500 mb-1">Original Price ($)</label>
+                            <input type="number" id="prod-old-price" class="w-full border p-2 rounded">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs uppercase font-bold text-gray-500 mb-1">Category</label>
+                            <select id="prod-cat" class="w-full border p-2 rounded">
+                                <option value="sunglasses">Sunglasses</option>
+                                <option value="optical">Optical Frames</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs uppercase font-bold text-gray-500 mb-1">Brand</label>
+                            <input type="text" id="prod-brand" class="w-full border p-2 rounded" placeholder="Gucci, Prada...">
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input type="checkbox" id="prod-sale">
+                        <label class="text-sm">Mark as On Sale</label>
+                    </div>
+                    <div class="pt-4 flex gap-2">
+                        <button type="submit" class="flex-1 bg-luxury-900 text-white py-2 rounded">Save Product</button>
+                        <button type="button" onclick="closeModal('product-modal')" class="flex-1 bg-gray-200 text-gray-800 py-2 rounded">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Upload Image Modal (Hero) -->
+        <div id="upload-modal" class="fixed inset-0 z-[80] hidden flex items-center justify-center bg-black/50 backdrop-blur-sm">
+            <div class="bg-white p-6 rounded shadow-2xl w-full max-w-sm">
+                <h3 class="text-lg font-bold mb-4">Add Slider Image</h3>
+                <form onsubmit="handleHeroUpload(event)">
+                    <input type="url" id="hero-url" required class="w-full border p-2 rounded mb-4" placeholder="Image URL">
+                    <input type="text" id="hero-title" class="w-full border p-2 rounded mb-4" placeholder="Main Title (Optional)">
+                    <button type="submit" class="w-full bg-luxury-900 text-white py-2 rounded">Add Slide</button>
+                    <button type="button" onclick="closeModal('upload-modal')" class="w-full mt-2 text-sm text-gray-500">Cancel</button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- LOGIC -->
+    <script>
+        // --- DATA STORE (Simulated Database) ---
+        const DB_KEY = 'haya_optical_db_v1';
+        
+        const INITIAL_DB = {
+            hero: [
+                { id: 1, img: 'https://images.unsplash.com/photo-1483985988355-763728e1935b?q=80&w=1600', title: 'Premium Eyewear for Modern Vision', subtitle: 'First Frame Free on Exams' },
+                { id: 2, img: 'https://images.unsplash.com/photo-1505932794465-147d1f1b2c97?q=80&w=1600', title: 'Summer Collection 2024', subtitle: 'Refine Your Look' }
+            ],
+            products: [
+                { id: 101, name: 'Ava Tortoise', brand: 'Tom Ford', price: 250, oldPrice: 300, category: 'sunglasses', img: 'https://images.unsplash.com/photo-1572635196237-14b3f281503f?q=80&w=600', sale: true },
+                { id: 102, name: 'Aviator Classic', brand: 'Ray-Ban', price: 150, oldPrice: 0, category: 'sunglasses', img: 'https://images.unsplash.com/photo-1577803645773-f96470509666?q=80&w=600', sale: false },
+                { id: 103, name: 'Round Metal', brand: 'Oliver Peoples', price: 320, oldPrice: 0, category: 'optical', img: 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?q=80&w=600', sale: false },
+                { id: 104, name: 'Square Acetate', brand: 'Gucci', price: 410, oldPrice: 500, category: 'optical', img: 'https://images.unsplash.com/photo-1591076482161-42ce6da69f67?q=80&w=600', sale: true },
+            ],
+            gallery: [
+                'https://images.unsplash.com/photo-1556761175-5973dc0f32e7?q=80&w=400',
+                'https://images.unsplash.com/photo-1623945958252-b88755c0c976?q=80&w=400',
+                'https://images.unsplash.com/photo-1509695507497-903c140c43b0?q=80&w=400',
+                'https://images.unsplash.com/photo-1604782206237-24a154205211?q=80&w=400',
+                'https://images.unsplash.com/photo-1516549655169-df83a0929519?q=80&w=400'
+            ],
+            enquiries: [],
+            cart: []
+        };
+
+        // Load or Init Data
+        let db = JSON.parse(localStorage.getItem(DB_KEY)) || INITIAL_DB;
+        function saveDB() { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+
+        // --- PUBLIC FRONTEND LOGIC ---
+
+        function init() {
+            renderHero();
+            renderProducts(db.products);
+            renderGallery();
+            renderCart();
+        }
+
+        // Hero Slider
+        let currentSlide = 0;
+        function renderHero() {
+            const container = document.getElementById('hero-slider');
+            container.innerHTML = db.hero.map((slide, i) => `
+                <div class="absolute inset-0 transition-opacity duration-1000 ${i === currentSlide ? 'opacity-100 z-10' : 'opacity-0 z-0'}">
+                    <img src="${slide.img}" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-r from-black/60 to-transparent flex items-center">
+                        <div class="max-w-7xl w-full mx-auto px-10 text-white fade-in fade-in-delay">
+                            <span class="text-luxury-500 uppercase tracking-[0.2em] text-sm font-bold mb-4 block">${slide.subtitle || 'Premium Eyewear'}</span>
+                            <h2 class="text-5xl md:text-7xl font-serif font-bold mb-8 leading-tight max-w-2xl">${slide.title || ''}</h2>
+                            <div class="flex gap-4">
+                                <a href="#shop" class="bg-white text-luxury-900 px-8 py-4 uppercase font-bold text-xs tracking-widest hover:bg-luxury-500 hover:text-white transition">Shop Now</a>
+                                <a href="#book-eye-test" class="border border-white text-white px-8 py-4 uppercase font-bold text-xs tracking-widest hover:bg-white hover:text-luxury-900 transition">Eye Test</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        function nextSlide() { currentSlide = (currentSlide + 1) % db.hero.length; renderHero(); }
+        function prevSlide() { currentSlide = (currentSlide - 1 + db.hero.length) % db.hero.length; renderHero(); }
+        setInterval(nextSlide, 6000);
+
+        // Products
+        function renderProducts(list) {
+            const container = document.getElementById('product-grid');
+            container.innerHTML = list.map(p => `
+                <div class="bg-white group product-card relative">
+                    <div class="relative overflow-hidden aspect-[4/5] bg-gray-100 mb-4">
+                        <img src="${p.img}" class="w-full h-full object-cover transition duration-700">
+                        ${p.sale ? '<span class="absolute top-2 left-2 bg-sale text-white text-[10px] font-bold px-2 py-1 uppercase tracking-wide">Sale</span>' : ''}
+                        
+                        <!-- Hover Actions -->
+                        <div class="product-actions absolute bottom-0 left-0 right-0 bg-white/95 p-4 flex flex-col gap-2 opacity-0 transform translate-y-4 transition duration-300">
+                            <button onclick="addToCart(${p.id})" class="w-full bg-luxury-900 text-white py-2 uppercase text-xs font-bold tracking-widest hover:bg-luxury-500">Add to Cart</button>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-gray-500 text-xs uppercase font-bold tracking-widest mb-1">${p.brand}</p>
+                        <h3 class="font-serif text-lg text-luxury-900 mb-2">${p.name}</h3>
+                        <div class="flex justify-center items-center gap-2 font-medium">
+                            ${p.oldPrice ? `<span class="text-gray-400 line-through text-sm">$${p.oldPrice}</span>` : ''}
+                            <span class="${p.sale ? 'text-sale' : 'text-luxury-900'}">$${p.price}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterProducts(type) {
+            let filtered = db.products;
+            if (type === 'sunglasses') filtered = db.products.filter(p => p.category === 'sunglasses');
+            if (type === 'optical') filtered = db.products.filter(p => p.category === 'optical');
+            if (type === 'sale') filtered = db.products.filter(p => p.sale);
+            renderProducts(filtered);
+        }
+
+        // Cart Logic
+        function toggleCart() {
+            const drawer = document.getElementById('cart-drawer');
+            if (drawer.classList.contains('translate-x-full')) drawer.classList.remove('translate-x-full');
+            else drawer.classList.add('translate-x-full');
+        }
+
+        function addToCart(id) {
+            const product = db.products.find(p => p.id === id);
+            db.cart.push(product);
+            renderCart();
+            toggleCart(); // Show cart
+            showToast('Added to cart', 'success');
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cart-items');
+            const totalEl = document.getElementById('cart-total');
+            const badge = document.getElementById('cart-badge');
+            const mobileBadge = document.getElementById('cart-badge-mobile');
+
+            if (db.cart.length === 0) {
+                container.innerHTML = '<p class="text-center text-gray-400 mt-10">Your cart is empty.</p>';
+                totalEl.innerText = '$0.00';
+                badge.classList.add('hidden');
+                mobileBadge.classList.add('hidden');
+                return;
+            }
+
+            badge.innerText = db.cart.length;
+            mobileBadge.innerText = db.cart.length;
+            badge.classList.remove('hidden');
+            mobileBadge.classList.remove('hidden');
+
+            let total = 0;
+            container.innerHTML = db.cart.map((item, index) => {
+                total += item.price;
+                return `
+                    <div class="flex gap-4 border-b pb-4">
+                        <img src="${item.img}" class="w-16 h-16 object-cover bg-gray-100">
+                        <div class="flex-1">
+                            <h4 class="font-serif font-bold text-sm">${item.name}</h4>
+                            <p class="text-xs text-gray-500">${item.brand}</p>
+                            <div class="flex justify-between items-center mt-2">
+                                <span class="text-sm font-medium">$${item.price}</span>
+                                <button onclick="removeFromCart(${index})" class="text-xs text-red-400 hover:text-red-600">Remove</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            totalEl.innerText = '$' + total.toFixed(2);
+        }
+
+        function removeFromCart(index) {
+            db.cart.splice(index, 1);
+            renderCart();
+        }
+
+        // Gallery
+        function renderGallery() {
+            document.getElementById('gallery-grid').innerHTML = db.gallery.map(img => `
+                <div class="aspect-square relative group overflow-hidden bg-gray-100">
+                    <img src="${img}" class="w-full h-full object-cover transition duration-700 group-hover:scale-110">
+                    <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
+                        <i class="fab fa-instagram text-white text-3xl"></i>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Book Appointment
+        function handleEnquiry(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            db.enquiries.push({
+                date: new Date().toISOString(),
+                name: formData.get('name'),
+                phone: formData.get('phone'),
+                message: formData.get('message')
+            });
+            saveDB();
+            renderAdminEnquiries(); // Update admin if open
+            showToast('Booking Request Sent!', 'success');
+            e.target.reset();
+        }
+
+
+        // --- ADMIN BACKEND LOGIC ---
+
+        function showAdminLogin(e) {
+            e.preventDefault();
+            document.getElementById('login-modal').classList.remove('hidden');
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const u = document.getElementById('admin-user').value;
+            const p = document.getElementById('admin-pass').value;
+            if (u === 'admin' && p === 'admin123') {
+                document.getElementById('login-modal').classList.add('hidden');
+                document.getElementById('public-view').classList.add('hidden');
+                document.getElementById('admin-panel').classList.remove('hidden');
+                initAdmin();
+            } else {
+                alert('Invalid Credentials');
+            }
+        }
+
+        function logoutAdmin() {
+            document.getElementById('admin-panel').classList.add('hidden');
+            document.getElementById('public-view').classList.remove('hidden');
+        }
+
+        function initAdmin() {
+            renderAdminProductTable();
+            renderAdminHeroGrid();
+            renderAdminEnquiries();
+        }
+
+        function switchAdminTab(tab) {
+            document.querySelectorAll('.admin-tab').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`admin-${tab}`).classList.remove('hidden');
+            document.querySelectorAll('.admin-nav').forEach(el => el.classList.remove('bg-luxury-800'));
+            document.querySelector(`[data-tab="${tab}"]`).classList.add('bg-luxury-800');
+        }
+
+        // Admin: Products
+        function renderAdminProductTable() {
+            document.getElementById('admin-product-table').innerHTML = db.products.map(p => `
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="p-4"><img src="${p.img}" class="w-10 h-10 object-cover rounded"></td>
+                    <td class="p-4 font-medium">${p.name}<br><span class="text-xs text-gray-500">${p.brand}</span></td>
+                    <td class="p-4 text-xs uppercase">${p.category}</td>
+                    <td class="p-4">$${p.price}</td>
+                    <td class="p-4">
+                        <button onclick="deleteProduct(${p.id})" class="text-red-500 hover:text-red-700 text-xs uppercase font-bold">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openProductModal() { document.getElementById('product-modal').classList.remove('hidden'); }
+        
+        function handleProductSave(e) {
+            e.preventDefault();
+            const newProduct = {
+                id: Date.now(),
+                name: document.getElementById('prod-name').value,
+                img: document.getElementById('prod-img').value,
+                price: parseFloat(document.getElementById('prod-price').value),
+                oldPrice: parseFloat(document.getElementById('prod-old-price').value) || 0,
+                category: document.getElementById('prod-cat').value,
+                brand: document.getElementById('prod-brand').value,
+                sale: document.getElementById('prod-sale').checked
+            };
+            db.products.push(newProduct);
+            saveDB();
+            renderProducts(db.products); // Update Frontend
+            renderAdminProductTable(); // Update Admin
+            closeModal('product-modal');
+            e.target.reset();
+            showToast('Product Added', 'success');
+        }
+
+        function deleteProduct(id) {
+            if(confirm('Delete product?')) {
+                db.products = db.products.filter(p => p.id !== id);
+                saveDB();
+                renderProducts(db.products);
+                renderAdminProductTable();
+            }
+        }
+
+        // Admin: Hero
+        function renderAdminHeroGrid() {
+            document.getElementById('admin-hero-grid').innerHTML = db.hero.map(h => `
+                <div class="relative group">
+                    <img src="${h.img}" class="w-full h-32 object-cover rounded">
+                    <button onclick="deleteHeroSlide(${h.id})" class="absolute top-2 right-2 bg-red-600 text-white w-6 h-6 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition">&times;</button>
+                </div>
+            `).join('');
+        }
+
+        function openUploadModal(type) {
+            if(type === 'hero') document.getElementById('upload-modal').classList.remove('hidden');
+        }
+
+        function handleHeroUpload(e) {
+            e.preventDefault();
+            db.hero.push({
+                id: Date.now(),
+                img: document.getElementById('hero-url').value,
+                title: document.getElementById('hero-title').value,
+                subtitle: 'New Arrival'
+            });
+            saveDB();
+            renderHero();
+            renderAdminHeroGrid();
+            closeModal('upload-modal');
+            e.target.reset();
+        }
+
+        function deleteHeroSlide(id) {
+            if(db.hero.length <= 1) { alert('Keep at least one slide'); return; }
+            db.hero = db.hero.filter(h => h.id !== id);
+            saveDB();
+            renderHero();
+            renderAdminHeroGrid();
+        }
+
+        // Admin: Enquiries
+        function renderAdminEnquiries() {
+            document.getElementById('admin-enquiry-table').innerHTML = db.enquiries.map((e, i) => `
+                <tr class="border-b">
+                    <td class="p-4 text-xs text-gray-500">${new Date(e.date).toLocaleDateString()}</td>
+                    <td class="p-4 font-bold">${e.name}</td>
+                    <td class="p-4">${e.phone}</td>
+                    <td class="p-4 text-sm text-gray-600">${e.message}</td>
+                    <td class="p-4 text-right">
+                        <a href="https://wa.me/${e.phone}" target="_blank" class="text-green-600 hover:text-green-800 mr-2 text-xs font-bold uppercase">WhatsApp</a>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // --- UTILS ---
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            if(menu.classList.contains('hidden')) {
+                menu.classList.remove('hidden');
+                menu.classList.add('flex');
+            } else {
+                menu.classList.add('hidden');
+                menu.classList.remove('flex');
+            }
+        }
+
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            el.className = `px-6 py-3 rounded shadow-lg text-white font-bold text-sm transform transition-all duration-300 translate-x-full ${type === 'success' ? 'bg-luxury-900' : 'bg-red-600'}`;
+            el.innerText = msg;
+            container.appendChild(el);
+            setTimeout(() => el.classList.remove('translate-x-full'), 10);
+            setTimeout(() => el.remove(), 3000);
+        }
+
+        // Init
+        window.addEventListener('load', init);
+
+    </script>
+</body>
+</html>
